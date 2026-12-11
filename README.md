@@ -12,6 +12,6 @@ Deleting and recreating the container removes all repositories, datasets, checkp
 
 ## Build
 
-GitHub Actions builds, runs toolchain and SSH smoke tests, scans the image and publishes to GHCR. Actual GPU execution requires a compatible NVIDIA host and NVIDIA Container Toolkit; hosted CI has no GPU. CUDA 12.6.3 is selected for compatibility with the known 570-series host driver. Image builds use moving toolchain tags so successive builds are not byte-for-byte reproducible; use the published digest for an immutable deployment.
+GitHub Actions builds, runs toolchain and SSH smoke tests and publishes to GHCR. Actual GPU execution requires a compatible NVIDIA host and NVIDIA Container Toolkit; hosted CI has no GPU. CUDA 12.6.3 is selected for compatibility with the known 570-series host driver. Image builds use moving toolchain tags so successive builds are not byte-for-byte reproducible; use the published digest for an immutable deployment.
 
 `docker build --pull -t gpu-dev .`
