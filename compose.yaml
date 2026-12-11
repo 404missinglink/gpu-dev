@@ -1,0 +1,12 @@
+services:
+  dev:
+    image: ghcr.io/404missinglink/gpu-dev:latest
+    environment:
+      PUBLIC_KEY: "${PUBLIC_KEY:?Set your SSH public key}"
+    ports:
+      - "2222:22"
+    gpus: all
+    init: true
+    mem_limit: 16g
+    cpus: 12
+    shm_size: 2g
