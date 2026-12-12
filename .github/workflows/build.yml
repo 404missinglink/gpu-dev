@@ -75,6 +75,10 @@ jobs:
           if [ "$GITHUB_REF" = refs/heads/main ]; then
             docker tag gpu-dev:test "$IMAGE:latest"
             docker push "$IMAGE:latest"
+            version_tag=$(sed -nE 's/^FROM nvidia\/cuda:([0-9.]+)-devel-ubuntu([0-9.]+)$/cuda\1-ubuntu\2/p' Dockerfile)
+            test -n "$version_tag"
+            docker tag gpu-dev:test "$IMAGE:$version_tag"
+            docker push "$IMAGE:$version_tag"
           elif [ "$GITHUB_REF_TYPE" = tag ]; then
             docker tag gpu-dev:test "$IMAGE:$GITHUB_REF_NAME"
             docker push "$IMAGE:$GITHUB_REF_NAME"
