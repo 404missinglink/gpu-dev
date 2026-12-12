@@ -9,4 +9,4 @@ services:
     init: true
     mem_limit: 16g
     cpus: 12
-    shm_size: 2g
+    shm_size: 16g
