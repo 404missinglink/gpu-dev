@@ -9,7 +9,7 @@ LABEL org.opencontainers.image.source="https://github.com/404missinglink/gpu-dev
 LABEL org.opencontainers.image.description="Disposable SSH GPU development environment"
 
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-    openssh-server ca-certificates git git-lfs gh curl wget rsync \
+    openssh-server git git-lfs gh curl wget rsync \
     python3 python3-pip python3-venv build-essential clang cmake ninja-build pkg-config \
     libssl-dev libopenblas-dev liblapack-dev tmux ripgrep htop unzip \
     && rm -rf /var/lib/apt/lists/* /etc/ssh/ssh_host_*
