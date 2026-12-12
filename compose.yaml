@@ -1,6 +1,6 @@
 services:
   dev:
-    image: ghcr.io/404missinglink/gpu-dev:latest
+    image: ghcr.io/404missinglink/gpu-dev:cuda12.6.3-ubuntu24.04
     environment:
       PUBLIC_KEY: "${PUBLIC_KEY:?Set your SSH public key}"
     ports:
