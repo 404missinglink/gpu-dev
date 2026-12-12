@@ -1,4 +1,8 @@
 FROM rust:1-bookworm AS rust
+RUN rustup component add rustfmt clippy \
+    && rustfmt --version \
+    && cargo clippy --version
+
 FROM golang:1-bookworm AS go
 FROM node:24-bookworm-slim AS node
 FROM oven/bun:1 AS bun
