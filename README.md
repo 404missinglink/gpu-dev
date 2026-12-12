@@ -1,8 +1,10 @@
-# GPU Dev
+# GPU Dev — CUDA 12.6.3 / Ubuntu 24.04
 
 Disposable amd64 Ubuntu 24.04 CUDA 12.6.3 development container for SSH and Zed. Includes Rust, Go, Node.js, Bun, Python/uv, C/C++ tools and BLAS. No preinstalled ML frameworks, host mounts, Docker socket or persistent volumes.
 
 ## TrueNAS
+
+Image: `ghcr.io/404missinglink/gpu-dev:cuda12.6.3-ubuntu24.04`. The `latest` tag remains available; the CUDA/Ubuntu tag identifies the base versions, not an immutable build.
 
 Create a custom app using the contents of [compose.yaml](compose.yaml). Replace the PUBLIC_KEY interpolation with your SSH public key (never a private key). Connect with `ssh -p 2222 root@SERVER_IP` or use Zed's SSH remote development. Restrict port 2222 to trusted networks. Root access is inside the container only; do not run privileged or mount host files.
 
