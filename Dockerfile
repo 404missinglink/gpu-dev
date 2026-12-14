@@ -35,6 +35,34 @@ RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     && printf '%s\n' 'export PATH=/usr/local/cargo/bin:/usr/local/go/bin:/usr/local/cuda/bin:$PATH' 'export RUSTUP_HOME=/usr/local/rustup CARGO_HOME=/usr/local/cargo' > /etc/profile.d/dev-tools.sh \
     && printf '%s\n' 'PermitRootLogin prohibit-password' 'PasswordAuthentication no' 'KbdInteractiveAuthentication no' 'AuthenticationMethods publickey' 'AllowUsers root' 'UsePAM yes' 'X11Forwarding no' 'AllowAgentForwarding no' 'SetEnv PATH=/usr/local/cargo/bin:/usr/local/go/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin RUSTUP_HOME=/usr/local/rustup CARGO_HOME=/usr/local/cargo' > /etc/ssh/sshd_config.d/00-dev.conf
 
+RUN <<'INSTALL_WELCOME'
+cat >> /root/.bashrc <<'COHESIS_WELCOME'
+
+# Cohesis interactive terminal welcome. Keep remote commands quiet.
+if [[ $- == *i* && -t 1 ]]; then
+    printf '\n'
+    cat <<'COHESIS_MARK'
+                                    ▄▄▄███████
+                               ▄▄█████████████
+                         ▄▄▄██████████████████▄
+                    ▄▄█████████████████████████
+                 ▄▄██████████████████▀▀▀▀   ▄▄█
+             ▄▄▄█████████████▀▀▀▀  ▄▄▄▄████████
+         ▄▄███████████▀▀▀▀  ▄▄▄█████████████▀▀▀█▄
+        ▄█████▀▀▀▀▀  ▄▄▄████████████▀▀▀▀  ▄▄▄▄▄███▄
+       ▄█   ▄▄▄▄▄███████████▀▀▀   ▄▄▄▄█████████████
+      ▄██████████████▀▀▀▀ ▄▄▄▄██████████████████████
+     ███████▀▀▀▀▀   ▄▄▄██████████████████████████████
+   ▄█▀▀   ▄▄▄▄▄██████████████████████████████████████▄
+  ███████████████████████████████▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+
+                      Cohesis Inc.
+
+COHESIS_MARK
+fi
+COHESIS_WELCOME
+INSTALL_WELCOME
+
 COPY --chmod=755 entrypoint.sh /usr/local/bin/start-dev
 WORKDIR /root
 EXPOSE 22
