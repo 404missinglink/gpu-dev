@@ -20,16 +20,20 @@ LABEL org.opencontainers.image.description="Disposable SSH GPU development envir
 
 RUN --mount=from=apt-index,source=/var/lib/apt/lists,target=/var/lib/apt/lists \
     --mount=type=cache,target=/var/cache/apt/archives,sharing=locked \
-    export DEBIAN_FRONTEND=noninteractive \
-    && mv /etc/apt/apt.conf.d/docker-clean /tmp/docker-clean \
-    && apt-get upgrade -y --no-install-recommends \
-    && apt-get install -y --no-install-recommends \
+    <<'APT'
+set -eu
+export DEBIAN_FRONTEND=noninteractive
+# Keep .debs in the mounted cache, then restore normal cleanup for users.
+mv /etc/apt/apt.conf.d/docker-clean /tmp/docker-clean
+apt-get autoclean
+apt-get upgrade -y --no-install-recommends
+apt-get install -y --no-install-recommends \
     openssh-server git git-lfs gh curl wget rsync \
     python3 python3-pip python3-venv build-essential clang cmake ninja-build pkg-config \
-    libssl-dev libopenblas-dev liblapack-dev tmux ripgrep htop unzip \
-    && apt-get autoclean \
-    && mv /tmp/docker-clean /etc/apt/apt.conf.d/docker-clean \
-    && rm -f /etc/ssh/ssh_host_*
+    libssl-dev libopenblas-dev liblapack-dev tmux ripgrep htop unzip
+mv /tmp/docker-clean /etc/apt/apt.conf.d/docker-clean
+rm -f /etc/ssh/ssh_host_*
+APT
 
 COPY --from=rust /usr/local/rustup /usr/local/rustup
 COPY --from=rust /usr/local/cargo /usr/local/cargo
