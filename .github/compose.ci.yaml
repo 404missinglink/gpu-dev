@@ -1,0 +1,6 @@
+# Use the local image on a hosted runner without a GPU or 12 CPUs.
+services:
+  dev:
+    image: gpu-dev:test
+    gpus: !reset []
+    cpus: !reset null

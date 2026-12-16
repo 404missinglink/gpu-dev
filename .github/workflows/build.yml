@@ -28,12 +28,20 @@ jobs:
         with:
           persist-credentials: false
       - uses: docker/setup-buildx-action@v4
+      - uses: actions/cache@v6
+        with:
+          path: .apt-cache
+          key: apt-noble-amd64-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: apt-noble-amd64-
+      # The GHA layer cache does not export BuildKit cache mounts.
+      - uses: reproducible-containers/buildkit-cache-dance@5422eac04292c961a382e0f584ea0f03ad9da723 # v3.4.0
+        with:
+          cache-dir: .apt-cache
       - uses: docker/build-push-action@v7
         with:
           context: .
           pull: true
-          build-args: |
-            PACKAGE_REFRESH=${{ github.run_id }}-${{ github.run_attempt }}
+          no-cache-filters: apt-index
           load: true
           tags: gpu-dev:test
           cache-from: type=gha
@@ -63,18 +71,11 @@ jobs:
           exit 1
 
       - name: Check workspace survives container replacement
+        env:
+          COMPOSE_FILE: compose.yaml:.github/compose.ci.yaml
+          COMPOSE_PROJECT_NAME: gpu-dev-test-${{ github.run_id }}
+          PUBLIC_KEY: unused
         run: |
-          export PUBLIC_KEY="$(cat /tmp/dev-key.pub)"
-          # Hosted runners have no GPU and fewer CPUs than the target host.
-          cat > /tmp/ci.yaml <<'YAML'
-          services:
-            dev:
-              image: gpu-dev:test
-              gpus: !reset []
-              cpus: !reset null
-          YAML
-          export COMPOSE_FILE=compose.yaml:/tmp/ci.yaml
-          export COMPOSE_PROJECT_NAME=gpu-dev-test-${{ github.run_id }}
           trap 'docker compose down --volumes' EXIT
           docker compose run --rm --entrypoint sh dev -ec 'echo saved > /workspace/check && touch /root/temporary'
           docker compose run --rm --entrypoint sh dev -ec 'test "$(cat /workspace/check)" = saved && test ! -e /root/temporary'
@@ -94,7 +95,7 @@ jobs:
           if [ "$GITHUB_REF" = refs/heads/main ]; then
             docker tag gpu-dev:test "$IMAGE:latest"
             docker push "$IMAGE:latest"
-            version_tag=$(sed -nE 's/^FROM nvidia\/cuda:([0-9.]+)-devel-ubuntu([0-9.]+)$/cuda\1-ubuntu\2/p' Dockerfile)
+            version_tag=$(sed -nE 's/^FROM nvidia\/cuda:([0-9.]+)-devel-ubuntu([0-9.]+) AS cuda$/cuda\1-ubuntu\2/p' Dockerfile)
             test -n "$version_tag"
             docker tag gpu-dev:test "$IMAGE:$version_tag"
             docker push "$IMAGE:$version_tag"
