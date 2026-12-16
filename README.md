@@ -22,7 +22,7 @@ For subsequent upgrades, keep the same TrueNAS app name and volume. With the Doc
 
 ## Build
 
-GitHub Actions builds, runs toolchain and SSH smoke tests and publishes to GHCR. Actual GPU execution requires a compatible NVIDIA host and NVIDIA Container Toolkit; hosted CI has no GPU. CUDA 12.6.3 is selected for compatibility with the known 570-series host driver. Image builds use moving toolchain tags so successive builds are not byte-for-byte reproducible; use the published digest for an immutable deployment.
+GitHub Actions builds the image, runs `pi --version` over SSH and checks that `/workspace` survives container replacement before publishing to GHCR. Actual GPU execution requires a compatible NVIDIA host and NVIDIA Container Toolkit; hosted CI has no GPU. CUDA 12.6.3 is selected for compatibility with the known 570-series host driver. Image builds use moving toolchain tags so successive builds are not byte-for-byte reproducible; use the published digest for an immutable deployment.
 
 CI refreshes the APT index on every build. BuildKit reuses downloaded packages across runs and applies available upgrades. To refresh the index locally, run
 
