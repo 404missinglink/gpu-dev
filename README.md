@@ -1,6 +1,6 @@
 # GPU Dev — CUDA 12.6.3 / Ubuntu 24.04
 
-Disposable amd64 Ubuntu 24.04 CUDA 12.6.3 development container for SSH and Zed. Includes Rust, Go, Node.js, Bun, Python/uv, C/C++ tools and BLAS. No preinstalled ML frameworks, host mounts, Docker socket or persistent volumes.
+An amd64 CUDA development container for SSH and Zed. Includes Pi, Rust, Go, Node.js, Bun, Python/uv, C/C++ tools and BLAS. The supplied Compose file persists only `/workspace`. No preinstalled ML frameworks, host bind mounts or Docker socket.
 
 ## TrueNAS
 
@@ -10,10 +10,22 @@ Create a custom app using the contents of [compose.yaml](compose.yaml). Replace 
 
 Run `nvidia-smi` and `nvcc --version` to verify access. Install project dependencies with `uv` or the appropriate package manager.
 
-Deleting and recreating the container removes all repositories, datasets, checkpoints, and installed dependencies. Restarting alone does not reset it. Base image layers and build cache may remain. SSH host keys change on recreation: verify the new fingerprint before accepting it. No writable-layer disk quota is configured; monitor available pool space.
+## Workspace and upgrades
+
+**Before the first upgrade**, copy any work you want to keep out of the old container. Apply the updated [compose.yaml](compose.yaml) to your TrueNAS app, then restore those files under `/workspace`. Pulling the image alone does not add the volume.
+
+Clone repositories under `/workspace` and open `/workspace/<repo>` in Zed over SSH. Run `pi` in the project directory and use `/login` to connect a provider.
+
+The named volume keeps everything under `/workspace` across container replacements in the same Compose project. Files elsewhere, including Pi credentials and sessions under `/root/.pi`, are disposable. SSH host keys change on replacement. Verify the new fingerprint before accepting it.
+
+For subsequent upgrades, keep the same TrueNAS app name and volume. With the Docker CLI, run `docker compose pull && docker compose up -d` from the same project. **`docker compose down -v` deletes the workspace volume.** Keep separate backups and monitor pool space.
 
 ## Build
 
 GitHub Actions builds, runs toolchain and SSH smoke tests and publishes to GHCR. Actual GPU execution requires a compatible NVIDIA host and NVIDIA Container Toolkit; hosted CI has no GPU. CUDA 12.6.3 is selected for compatibility with the known 570-series host driver. Image builds use moving toolchain tags so successive builds are not byte-for-byte reproducible; use the published digest for an immutable deployment.
 
-`docker build --pull -t gpu-dev .`
+CI refreshes the APT index on every build. BuildKit reuses downloaded packages across runs and applies available upgrades. To refresh the index locally, run
+
+```sh
+docker buildx build --load --pull --no-cache-filter apt-index -t gpu-dev .
+```

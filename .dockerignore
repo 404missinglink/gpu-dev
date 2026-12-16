@@ -2,3 +2,5 @@
 .github
 README.md
 compose.yaml
+.apt-cache
+scratch
