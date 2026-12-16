@@ -32,6 +32,8 @@ jobs:
         with:
           context: .
           pull: true
+          build-args: |
+            PACKAGE_REFRESH=${{ github.run_id }}-${{ github.run_attempt }}
           load: true
           tags: gpu-dev:test
           cache-from: type=gha
@@ -53,12 +55,29 @@ jobs:
           docker run -d --name dev -p 127.0.0.1:2222:22 -e PUBLIC_KEY="$(cat /tmp/dev-key.pub)" gpu-dev:test
           trap 'docker logs dev; docker rm -f dev' EXIT
           for i in $(seq 1 30); do
-            if ssh -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/tmp/dev-hosts -o BatchMode=yes -o ConnectTimeout=2 -i /tmp/dev-key -p 2222 root@127.0.0.1 'rustc --version && go version && nvcc --version && uv --version'; then
+            if ssh -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/tmp/dev-hosts -o BatchMode=yes -o ConnectTimeout=2 -i /tmp/dev-key -p 2222 root@127.0.0.1 'rustc --version && go version && nvcc --version && uv --version && pi --version'; then
               exit 0
             fi
             sleep 1
           done
           exit 1
+
+      - name: Check workspace survives container replacement
+        run: |
+          export PUBLIC_KEY="$(cat /tmp/dev-key.pub)"
+          # Hosted runners have no GPU and fewer CPUs than the target host.
+          cat > /tmp/ci.yaml <<'YAML'
+          services:
+            dev:
+              image: gpu-dev:test
+              gpus: !reset []
+              cpus: !reset null
+          YAML
+          export COMPOSE_FILE=compose.yaml:/tmp/ci.yaml
+          export COMPOSE_PROJECT_NAME=gpu-dev-test-${{ github.run_id }}
+          trap 'docker compose down --volumes' EXIT
+          docker compose run --rm --entrypoint sh dev -ec 'echo saved > /workspace/check && touch /root/temporary'
+          docker compose run --rm --entrypoint sh dev -ec 'test "$(cat /workspace/check)" = saved && test ! -e /root/temporary'
 
       - uses: docker/login-action@v4
         if: github.event_name != 'pull_request'

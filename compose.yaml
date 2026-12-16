@@ -5,8 +5,13 @@ services:
       PUBLIC_KEY: "${PUBLIC_KEY:?Set your SSH public key}"
     ports:
       - "2222:22"
+    volumes:
+      - workspace:/workspace
     gpus: all
     init: true
     mem_limit: 16g
     cpus: 12
     shm_size: 16g
+
+volumes:
+  workspace:
